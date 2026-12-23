@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RuangTulis</title>
+<style>
+:root{--bg:#f6f1e6;--card:#fffdf8;--ink:#22302a;--muted:#66736c;--line:#e3dccb;--green:#1f4d3a;--on:#fff;--accent:#1f4d3a;--danger:#a3342c}
+[data-theme=dark]{--bg:#101713;--card:#18221d;--ink:#e9e4d6;--muted:#9caaa2;--line:#2c3a32;--green:#2f6b51;--accent:#8fc7a9;--danger:#f0887e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.25;margin:0 0 .5em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:.45em .9em}
+button:hover,.linkbtn:hover{border-color:var(--accent)}
+.linkbtn{display:inline-block;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:.45em .9em;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--green);border-color:var(--green);color:var(--on)}
+.danger{color:var(--danger)}
+input[type=text],input[type=search],select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.5em .8em;max-width:100%}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1040px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:bold 1.3rem Georgia,serif;color:var(--accent);text-decoration:none}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{color:var(--muted);text-decoration:none;padding:.35em .8em;border-radius:99px}
+nav a.active{background:var(--green);color:var(--on)}
+main{max-width:1040px;margin:auto;padding:24px 16px 60px}
+.view{display:none}.view.show{display:block}
+.hero{text-align:center;padding:36px 0 44px}
+.hero h1{font-size:clamp(1.9rem,6vw,3rem)}
+.hero p{color:var(--muted);max-width:560px;margin:0 auto 24px}
+.hero button{font-size:1.1rem;padding:.7em 1.8em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.soon{margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{margin:0;overflow-wrap:anywhere}
+.card p{margin:0;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.tag{align-self:flex-start;font-size:.75rem;border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:0 .7em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card .row{margin-top:auto;padding-top:6px}
+.empty{color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:16px;padding:32px;grid-column:1/-1}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.types button{padding:18px;text-align:left;border-radius:16px}
+.types button small{display:block;color:var(--muted)}
+.types button[aria-pressed=true]{border:2px solid var(--accent)}
+.narrow{max-width:700px;margin:auto}
+#titleInput,#docTitle{width:100%}
+#docTitle{font:bold 1.4rem Georgia,serif;margin:12px 0}
+.status{margin-left:auto;font-size:.85rem;color:var(--muted)}
+.status.error{color:var(--danger);font-weight:bold}
+.toolbar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+.toolbar button{min-width:40px}
+.toolbar button[aria-pressed=true]{background:var(--green);color:var(--on)}
+.toolbar input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:3px}
+#editor{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:60vh;padding:clamp(18px,5vw,56px);font:16px/1.7 Georgia,serif;outline:none;overflow-wrap:anywhere;white-space:pre-wrap}
+#editor:focus{border-color:var(--accent)}
+#editor:empty:before{content:attr(data-placeholder);color:var(--muted)}
+.count{color:var(--muted);font-size:.85rem;text-align:right;margin-top:8px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(420px,92vw);padding:22px}
+dialog::backdrop{background:#0008}
+dialog input{width:100%}
+dialog .row{justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--green);color:var(--on);border-radius:10px;padding:10px 18px;width:max-content;max-width:92vw;z-index:5}
+#toast.error{background:#8d2a23}
+[hidden]{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+footer p{margin:4px 0}footer a{color:var(--accent)}.credit{color:var(--ink);font-weight:600}
+#exitFocus{display:none}
+.focus header,.focus footer,.focus #back,.focus #docType,.focus #export,.focus #focusBtn,.focus #docTitle,.focus .count{display:none}
+.focus main{max-width:900px;padding:12px}
+.focus #exitFocus{display:inline-block;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;box-shadow:0 4px 14px #0005}
+.focus #editor{min-height:calc(100vh - 140px);min-height:calc(100dvh - 140px);padding-bottom:80px}
+.focus #toast{bottom:76px}
+dialog,#toast{overflow-wrap:anywhere}
+.set{margin-bottom:14px}
+.set h2{font-size:1.2rem;margin:0}
+.set label{display:flex;align-items:center;gap:10px;min-height:36px}
+.set label select{margin-left:auto}
+.set fieldset{border:1px solid var(--line);border-radius:12px;margin:0;padding:8px 12px}
+.set .hint{font-size:.85rem}
+.set ul{margin:0 0 8px;padding-left:1.3em}
+.set h3{font-size:1.05rem}
+.ver{border-top:1px solid var(--line);padding-top:10px}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
+#preview{display:none;position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto}
+#preview.show{display:block}
+.pbar{position:sticky;top:0;z-index:1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.pbar span{color:var(--muted);font-size:.85rem;flex:1 1 220px}
+.sheet{padding:16px 8px}
+.paper{background:#fff;color:#000;--ink:#000;width:210mm;max-width:100%;min-height:297mm;margin:auto;padding:clamp(16px,6vw,20mm);box-shadow:0 2px 14px #0004;font:16px/1.6 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+@page{size:A4;margin:20mm}
+@media print{
+ body.printing{background:#fff}
+ body.printing>*:not(#preview){display:none!important}
+ #preview{position:static;display:block;overflow:visible;background:none}
+ .pbar{display:none}
+ .sheet{padding:0}
+ .paper{width:auto;max-width:none;min-height:0;padding:0;box-shadow:none}
+}
+@media(max-width:600px){
+ nav{order:3;width:100%;justify-content:center;flex-wrap:wrap;margin:0}
+ #theme{margin-left:auto}
+ main{padding-left:12px;padding-right:12px}
+ nav a{padding:.3em .6em;font-size:.95rem}
+ .focus .toolbar{position:static}
+ .toolbar{gap:4px}
+ .toolbar button{padding:.3em .6em}
+ .toolbar select{padding:.3em .4em}
+}
+#editor li[data-cek]::before{left:-1.6em;width:1.6em;top:0;bottom:0;box-sizing:border-box;text-align:right;padding-right:.5em}
+.toolbar button:disabled{opacity:.4;cursor:default}
+#editor{orphans:3;widows:3}
+#editor.quiet li[data-done]{text-decoration:none!important;opacity:1!important}
+@media(pointer:coarse){
+ #editor li[data-cek]{padding-block:.3em}
+ #editor li[data-cek]::before{left:-2.8em;width:2.8em;padding-top:.3em}
+ button,select,input[type=text],input[type=search]{min-height:44px}
+ .toolbar button{min-width:44px}
+ .toolbar input[type=color]{height:44px}
+}
+@media(max-height:560px){.toolbar{position:static}}
+.soon[role=button]{cursor:pointer}
+.soon[role=button]:hover{border-color:var(--accent)}
+.note{max-width:1040px;margin:12px auto 0;padding:10px 16px;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--accent);border-radius:12px}
+.note p{margin:0;flex:1}
+.focus .note{display:none}
+</style>
+</head>
+<body>
+<header><div class="bar">
+ <a class="logo" href="#beranda">
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1f4d3a"/><path d="M9 23l2-7L21 6l5 5-10 10z" fill="#f6f1e6"/><path d="M8 26h16" stroke="#f6f1e6" stroke-width="2"/></svg>
+  RuangTulis</a>
+ <nav><a href="#beranda">Beranda</a><a href="#perpustakaan">Perpustakaan</a><a href="#donasi">Donasi</a><a href="#pengaturan">Pengaturan</a></nav>
+ <button id="theme" type="button"></button>
+</div></header>
+
+<div class="note" id="desktopNote" role="note" hidden>
+ <p><b>Info untuk pengguna komputer:</b> RuangTulis saat ini dioptimalkan untuk HP. Dukungan komputer akan hadir nanti.</p>
+ <button type="button" id="closeNote">Tutup</button>
+</div>
+
+<main>
+<section class="view" id="v-beranda">
+ <div class="hero">
+  <h1>Selamat Datang di RuangTulis</h1>
+  <p>Ruang yang tenang untuk menulis catatan, cerita, dokumen, dan naskah. Tanpa akun, tulisanmu tersimpan di perangkat ini.</p>
+  <button class="primary" id="start">Mulai Menulis</button>
+ </div>
+ <div class="card soon" id="comingSoon" role="button" tabindex="0" aria-label="Versi Komputer, Coming Soon">
+  <span class="tag">Coming Soon</span>
+  <h3>Versi Komputer</h3>
+  <p>Aplikasi RuangTulis untuk komputer sedang disiapkan dan belum tersedia. Untuk sekarang, gunakan RuangTulis lewat browser di komputer maupun HP.</p>
+ </div>
+ <h2>Tulisan terakhir</h2>
+ <div class="grid" id="recent"></div>
+</section>
+
+<section class="view narrow" id="v-baru">
+ <h1>Buat Tulisan</h1>
+ <p>Pilih jenis tulisan:</p>
+ <div class="types" id="types"></div>
+ <form id="newForm">
+  <label for="titleInput">Judul</label>
+  <input type="text" id="titleInput" maxlength="120" placeholder="Tulis judul di sini" required>
+  <p class="row"><button class="primary">Buat</button><button type="button" id="cancelNew">Batal</button></p>
+ </form>
+</section>
+
+<section class="view" id="v-editor">
+ <div class="row">
+  <button id="back">← Beranda</button>
+  <span class="tag" id="docType"></span>
+  <span class="status" id="status" role="status"></span>
+  <button class="primary" id="save">Simpan</button>
+  <button id="export">Ekspor</button>
+  <button id="focusBtn">Mode Fokus</button>
+  <button id="exitFocus">Keluar dari Mode Fokus</button>
+ </div>
+ <input type="text" id="docTitle" maxlength="120" aria-label="Judul tulisan">
+ <div class="toolbar" id="toolbar">
+  <select id="font" aria-label="Font">
+   <option value="" disabled>Font</option><option value="__mixed" disabled>Campuran</option><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Times New Roman</option><option>Courier New</option><option>Trebuchet MS</option>
+  </select>
+  <select id="size" aria-label="Ukuran huruf">
+   <option value="">Ukuran</option><option value="__mixed" disabled>Campuran</option><option value="1">12</option><option value="2">14</option><option value="3">16</option><option value="4">20</option><option value="5">24</option><option value="6">32</option><option value="7">48</option>
+  </select>
+  <input type="color" id="color" value="#1f4d3a" title="Warna teks" aria-label="Warna teks">
+  <button data-cmd="foreColor" data-val="#010203" title="Warna otomatis">A↺</button>
+  <button data-cmd="bold" title="Tebal"><b>B</b></button>
+  <button data-cmd="italic" title="Miring"><i>I</i></button>
+  <button data-cmd="underline" title="Garis bawah"><u>U</u></button>
+  <button data-cmd="justifyLeft" title="Rata kiri">Kiri</button>
+  <button data-cmd="justifyCenter" title="Rata tengah">Tengah</button>
+  <button data-cmd="justifyRight" title="Rata kanan">Kanan</button>
+  <button data-cmd="justifyFull" title="Rata kanan-kiri">Penuh</button>
+  <button data-list="poin" title="Daftar berpoin">• Poin</button>
+  <button data-list="cek" title="Daftar cek">☑ Daftar cek</button>
+  <select id="block" aria-label="Gaya baris"></select>
+  <button data-cmd="undo" title="Urungkan">↶</button>
+  <button data-cmd="redo" title="Ulangi">↷</button>
+ </div>
+ <div id="editorWrap"></div>
+ <div class="count" id="count"></div>
+</section>
+
+<section class="view" id="v-perpustakaan">
+ <h1>Perpustakaan</h1>
+ <p class="row">
+  <input type="search" id="search" placeholder="Cari judul..." aria-label="Cari judul">
+  <select id="filter" aria-label="Filter jenis"><option value="">Semua jenis</option></select>
+  <button class="primary" id="libNew">+ Tulisan baru</button>
+ </p>
+ <p class="row">
+  <button id="backup">Cadangkan semua (JSON)</button>
+  <button id="restore">Pulihkan dari cadangan</button>
+  <input type="file" id="restoreFile" hidden>
+ </p>
+ <div class="grid" id="library"></div>
+</section>
+
+<section class="view narrow" id="v-donasi">
+ <h1>Dukung RuangTulis</h1>
+ <p>RuangTulis sedang dikembangkan. Dukunganmu bersifat sukarela dan semua fitur tetap bisa dipakai tanpa berdonasi.</p>
+ <div class="card">
+  <h3>Pembayaran belum tersedia</h3>
+  <p>Kami belum menerima dana apa pun. Untuk sekarang, kamu bisa mendukung dengan cara berikut:</p>
+  <ul><li>Bagikan RuangTulis kepada teman yang suka menulis.</li><li>Sampaikan saran fitur kepada pengembang.</li><li>Laporkan bila menemukan kesalahan.</li></ul>
+  <div class="row"><button class="primary" id="share">Salin ajakan untuk teman</button><button type="button" id="donate">Donasi via pembayaran</button></div>
+ </div>
+ <div class="card">
+  <h3>Komunitas RuangTulis</h3>
+  <p>Gabung grup untuk ngobrol, menyampaikan kritik dan saran, serta melaporkan bug RuangTulis.</p>
+  <div class="row"><a class="linkbtn primary" id="waGroup" href="https://chat.whatsapp.com/Jl5ACA4ihgLLvjHzTP0ZoF?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">Gabung Grup WhatsApp</a></div>
+ </div>
+</section>
+
+<section class="view narrow" id="v-pengaturan">
+ <h1>Pengaturan</h1>
+
+ <div class="card set" id="s-tampilan">
+  <h2>Tampilan</h2>
+  <fieldset><legend>Tema</legend>
+   <label><input type="radio" name="theme" value="light"> Terang</label>
+   <label><input type="radio" name="theme" value="dark"> Gelap</label>
+   <label><input type="radio" name="theme" value="system"> Ikuti Perangkat</label>
+  </fieldset>
+  <label>Jenis huruf bawaan <select id="setFont" aria-label="Jenis huruf bawaan"></select></label>
+  <label>Ukuran huruf bawaan <select id="setSize" aria-label="Ukuran huruf bawaan"></select></label>
+  <p class="hint">Huruf bawaan berlaku untuk tulisan baru. Tulisan lama tidak berubah.</p>
+ </div>
+
+ <div class="card set" id="s-editor">
+  <h2>Editor</h2>
+  <label><input type="checkbox" id="setAuto"> Autosave saat menulis</label>
+  <p class="hint">Jika nonaktif, gunakan tombol Simpan. Tulisan tetap disimpan saat Anda keluar dari editor atau menutup halaman.</p>
+  <fieldset><legend>Format awal tulisan baru</legend>
+   <label><input type="checkbox" data-tpl="catatan"> Catatan: poin dan daftar cek</label>
+   <label><input type="checkbox" data-tpl="cerita"> Cerita: judul dan paragraf narasi</label>
+   <label><input type="checkbox" data-tpl="dokumen"> Dokumen: judul, subjudul, isi formal</label>
+   <label><input type="checkbox" data-tpl="naskah"> Naskah: adegan, tokoh, dialog</label>
+  </fieldset>
+  <div class="row"><button id="resetSettings" class="danger">Kembalikan ke Bawaan</button></div>
+  <p class="hint">Hanya mengatur ulang pengaturan. Tulisan Anda tidak dihapus.</p>
+ </div>
+
+ <div class="card set" id="s-penyimpanan">
+  <h2>Penyimpanan</h2>
+  <p id="storeCount"></p>
+  <div class="row"><button id="backup2">Cadangkan Semua Tulisan</button><button id="restore2">Pulihkan dari Cadangan</button></div>
+  <p class="hint">Tulisan disimpan di browser ini. Cadangan berupa file JSON; simpan di tempat lain.</p>
+ </div>
+
+ <div class="card set" id="s-pembaruan">
+  <h2>Pembaruan</h2>
+  <p>Versi saat ini: <b>v1.5</b>. Bagian ini hanya menampilkan riwayat, bukan pembaruan otomatis.</p>
+  <div class="ver">
+   <h3>v1.5</h3>
+   <p><b>Perbaikan bug</b></p>
+   <ul>
+    <li>Ganti judul di Perpustakaan tidak lagi menimpa judul terbaru bila judul itu sudah diganti di tab lain saat dialog terbuka. Muncul pemberitahuan dan judul terbaru dipertahankan.</li>
+    <li>Hapus tulisan di Perpustakaan kini membaca ulang data setelah dialog; bila tulisan berubah di tab lain, penghapusan dibatalkan dan konfirmasi diminta ulang.</li>
+    <li>Riwayat Urungkan/Ulangi memakai jauh lebih sedikit memori: hanya bagian yang berubah yang disimpan, dengan batas jumlah langkah dan ukuran.</li>
+    <li>Judul tulisan yang memuat spasi di awal atau akhir tidak lagi dianggap berubah: editor mengikuti judul baru dari tab lain dan tidak memunculkan konflik judul palsu.</li>
+    <li>Saat memulihkan cadangan, perubahan isi tulisan di tab lain selama dialog terbuka kini terdeteksi dari isinya, tidak hanya dari id, waktu, dan panjang teks.</li>
+    <li>Pemulihan cadangan mengenali tulisan yang sama (jenis, judul, isi, font, dan ukuran sama) meskipun waktu dibuat atau diubahnya berbeda, sehingga tidak menggandakan. Tulisan yang berbeda tidak dilewati.</li>
+    <li>Pemulihan cadangan tidak lagi menambah dua tulisan yang isinya identik di dalam file cadangan yang sama.</li>
+    <li>Bila tulisan yang sedang dibuka dihapus di tab lain, editor kini ditutup dengan pemberitahuan dan tidak lagi menampilkan isi lama. Pengecekan juga dilakukan saat tab kembali terlihat (penting di HP).</li>
+    <li>Membuka alamat halaman yang tidak dikenal kini menampilkan pemberitahuan, tidak lagi diam-diam kembali ke Beranda.</li>
+   </ul>
+   <p><b>Pembaruan</b></p>
+   <ul>
+    <li>Halaman Donasi menampilkan pemberitahuan bahwa pembayaran belum tersedia.</li>
+    <li>Info "Coming Soon: Versi Komputer" di Beranda (belum tersedia). Fitur yang belum tersedia menampilkan "Coming Soon — Fitur ini belum tersedia" saat ditekan.</li>
+    <li>Pengguna komputer melihat pemberitahuan bahwa RuangTulis saat ini dioptimalkan untuk HP dan dukungan komputer akan hadir nanti.</li>
+    <li>Tombol "Gabung Grup WhatsApp" di halaman Donasi (dibuka di tab baru).</li>
+   </ul>
+  </div>
+  <div class="ver">
+   <h3>v1.4</h3>
+   <p><b>Perbaikan bug</b></p>
+   <ul>
+    <li>Judul yang diganti di Perpustakaan (misalnya dari tab lain) tidak lagi tertimpa judul lama oleh editor, dan editor ikut menampilkan judul terbaru.</li>
+    <li>Pemulihan cadangan tidak lagi membuat salinan berulang ketika file yang sama dipulihkan lebih dari sekali, dan tidak menambah tulisan yang isinya sudah ada.</li>
+    <li>Dialog pemulihan menyebut judul tulisan yang bentrok dan jumlah yang dilewati; tidak ada tulisan yang ditimpa tanpa pilihan Anda.</li>
+    <li>Tombol kembali di editor menuju halaman asal: Perpustakaan atau Beranda.</li>
+    <li>Tulisan yang dibuka di beberapa tab tidak lagi saling menimpa: konflik terdeteksi sebelum menyimpan, dengan pilihan simpan sebagai salinan atau pertahankan versi tersimpan.</li>
+    <li>Editor lama tidak lagi menghidupkan kembali tulisan yang sudah dihapus dari tab lain.</li>
+    <li>Mengganti judul di Perpustakaan tidak lagi menimpa isi yang baru disimpan.</li>
+    <li>Catatan: tombol Daftar cek/Poin pada catatan kosong kini benar-benar menandai baris, dan seleksi yang mencampur baris biasa dengan daftar diubah seluruhnya tanpa mengeluarkan baris dari daftar atau menanam coretan "selesai" di teks.</li>
+    <li>Satu aksi daftar atau gaya baris kini menjadi satu langkah Urungkan, dan klik ganda tombol Buat tidak lagi membuat dua tulisan.</li>
+    <li>Blok teks tetap menjadi target saat menu font, ukuran, atau warna dibuka, termasuk ketika keyboard HP muncul atau hilang.</li>
+    <li>Kotak daftar cek lebih mudah disentuh di layar sentuh, tanpa memindahkan kursor atau memunculkan keyboard.</li>
+    <li>Urungkan dan Ulangi kini mencatat perubahan format, gaya baris, dan daftar cek, dan hanya berlaku untuk tulisan yang sedang dibuka.</li>
+    <li>Kotak font dan ukuran menampilkan "Campuran" bila teks yang diblok memiliki format berbeda.</li>
+    <li>Judul yang diganti di dua tab sekaligus tidak lagi saling menimpa: muncul pilihan simpan sebagai salinan atau pakai judul tersimpan.</li>
+    <li>Pemulihan cadangan dibatalkan dengan pesan jelas bila data berubah di tab lain saat dialog terbuka, sehingga tidak menimpa atau menggandakan tulisan.</li>
+    <li>Navigasi atau tombol kembali browser tidak lagi menutup dialog konflik diam-diam; dialog tetap terbuka sampai Anda memilih.</li>
+    <li>Ekspor dari editor tidak lagi berjalan diam-diam saat penyimpanan gagal: Anda diberi peringatan dan pilihan, isi editor tetap utuh, dan file memakai isi terbaru.</li>
+   </ul>
+  </div>
+  <div class="ver">
+   <h3>v1.3</h3>
+   <p><b>Fitur baru</b></p>
+   <ul>
+    <li>Halaman Pengaturan: tampilan, editor, penyimpanan, pembaruan, dan tentang.</li>
+    <li>Tema Ikuti Perangkat; jenis dan ukuran huruf bawaan untuk tulisan baru.</li>
+    <li>Sakelar autosave dan pengaturan format awal per varian.</li>
+    <li>Pratinjau cetak A4 dengan tombol "Cetak / Simpan sebagai PDF".</li>
+   </ul>
+   <p><b>Perubahan</b></p>
+   <ul>
+    <li>Riwayat Pembaruan dipindahkan ke Pengaturan.</li>
+    <li>Toolbar editor membungkus ke beberapa baris dan lebih besar di layar sentuh.</li>
+    <li>Tombol keluar Mode Fokus melayang di layar.</li>
+    <li>Cadangan kini menyimpan jenis dan ukuran huruf dasar tulisan.</li>
+   </ul>
+   <p><b>Perbaikan bug</b></p>
+   <ul>
+    <li>Toolbar di HP tidak lagi terpotong dan harus digeser ke samping.</li>
+    <li>Tombol keluar Mode Fokus tidak lagi hilang saat halaman digulir.</li>
+    <li>Tanda selesai pada daftar cek tidak lagi hilang saat memakai "Poin".</li>
+    <li>Gaya baris tidak lagi menghilangkan perataan teks.</li>
+    <li>Pilihan huruf, ukuran, dan warna menyesuaikan posisi kursor.</li>
+    <li>Pemilih file pemulihan tidak lagi membatasi jenis file.</li>
+   </ul>
+  </div>
+  <div class="ver">
+   <h3>v1.2</h3>
+   <p><b>Fitur baru</b></p>
+   <ul>
+    <li>Format awal berbeda untuk Catatan, Cerita, Dokumen, dan Naskah.</li>
+    <li>Poin dan daftar cek pada Catatan; pilihan gaya baris pada varian lain.</li>
+    <li>Cadangkan dan pulihkan tulisan (file JSON).</li>
+    <li>Unduh dari Perpustakaan, serta PDF lewat menu cetak.</li>
+    <li>Mode Fokus, font Trebuchet MS, dan halaman Riwayat Pembaruan.</li>
+   </ul>
+   <p><b>Perbaikan bug</b></p>
+   <ul>
+    <li>Nama file unduhan bersih dari titik di awal atau akhir dan dibatasi panjangnya.</li>
+    <li>Isi tulisan disaring lebih ketat saat dibuka atau dipulihkan.</li>
+   </ul>
+  </div>
+  <div class="ver">
+   <h3>v1.1</h3>
+   <p><b>Perubahan</b></p>
+   <ul>
+    <li>Tulisan terakhir menampilkan waktu pertama kali dibuat.</li>
+    <li>Tombol "Buka Editor" menjadi "Buat".</li>
+   </ul>
+   <p><b>Perbaikan bug</b></p>
+   <ul>
+    <li>Perbaikan pilihan font, posisi kursor, dan dialog.</li>
+   </ul>
+  </div>
+  <div class="ver">
+   <h3>Beta</h3>
+   <p><b>Fitur</b></p>
+   <ul><li>Rilis awal: editor, Perpustakaan, autosave, ekspor TXT dan HTML, serta mode gelap.</li></ul>
+  </div>
+ </div>
+
+ <div class="card set" id="s-tentang">
+  <h2>Tentang RuangTulis</h2>
+  <p>RuangTulis adalah tempat menulis online untuk catatan, cerita, dokumen, dan naskah. Tulisan tersimpan di browser Anda.</p>
+  <p>Versi saat ini: v1.5</p>
+  <p class="credit">Website By AL Rizwad</p>
+ </div>
+</section>
+</main>
+<footer>
+ <p>Mode tamu · Tulisan disimpan di browser ini. Cadangkan secara berkala.</p>
+ <p>RuangTulis Beta · v1.5 · <a href="#pengaturan/pembaruan">Riwayat Pembaruan</a></p>
+ <p class="credit">Website By AL Rizwad</p>
+</footer>
+<div id="preview"><div class="pbar">
+ <button class="primary" id="doPrint">Cetak / Simpan sebagai PDF</button>
+ <button id="closePreview">Tutup pratinjau</button>
+ <span>Pratinjau A4 dengan margin 20 mm. PDF tidak langsung terunduh: di jendela cetak browser, pilih "Simpan sebagai PDF".</span>
+</div><div class="sheet"><article class="paper" id="paper"></article></div></div>
+
+<dialog id="dialog">
+ <form method="dialog" id="dialogForm">
+  <h3 id="dTitle"></h3>
+  <p id="dText"></p>
+  <input type="text" id="dInput" maxlength="120">
+  <div class="row" id="dButtons"></div>
+ </form>
+</dialog>
+<div id="toast" role="alert" hidden></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const KEY = 'ruangtulis.docs.v1', THEME = 'ruangtulis.theme', SETTINGS_KEY = 'ruangtulis.settings.v1';
+const SIZES = [12,14,16,20,24,32,48];
+const TYPES = {
+  catatan:{name:'Catatan', hint:'Ide dan hal singkat', ph:'Tulis catatanmu...'},
+  cerita:{name:'Cerita', hint:'Cerpen dan novel', ph:'Pada suatu hari...'},
+  dokumen:{name:'Dokumen', hint:'Surat dan laporan', ph:'Mulai dokumenmu...'},
+  naskah:{name:'Naskah', hint:'Drama dan skenario', ph:'ADEGAN 1 - ...'}
+};
+
+// Nama font dan cadangannya bila font asli tidak ada di perangkat.
+const FONTS = {
+  'Arial':'Arial, Helvetica, "Liberation Sans", sans-serif',
+  'Georgia':'Georgia, "Noto Serif", serif',
+  'Verdana':'Verdana, "DejaVu Sans", Geneva, sans-serif',
+  'Times New Roman':'"Times New Roman", Times, "Liberation Serif", serif',
+  'Courier New':'"Courier New", Courier, "Liberation Mono", monospace',
+  'Trebuchet MS':'"Trebuchet MS", "Fira Sans", sans-serif'
+};
+const fontCss = scope => Object.entries(FONTS).map(([name, stack]) => `${scope}font[face="${name}"]{font-family:${stack}}`).join('');
+
+// Gaya isi tulisan, dipakai bersama oleh editor, file HTML, dan PDF.
+const contentCss = x => fontCss(x)
+  + [12,14,16,20,24,32,48].map((px,i) => `${x}font[size="${i+1}"]{font-size:${px}px}`).join('')
+  + `${x}font[color="#010203"]{color:var(--ink,#22302a)}
+${x}p,${x}li{orphans:3;widows:3}
+${x}li{break-inside:avoid}
+${x}p{margin:0 0 .8em}
+${x}h1,${x}h2,${x}h3{margin:0 0 .6em;break-after:avoid}
+${x}ul{margin:0 0 .8em;padding-left:1.6em}
+${x}ul.cek li,${x}li[data-cek]{list-style:none;position:relative}
+${x}ul.cek li::before,${x}li[data-cek]::before{content:"☐";position:absolute;left:-1.5em;width:1.5em;cursor:pointer}
+${x}ul.cek li[data-done]::before,${x}li[data-cek][data-done]::before{content:"☑"}
+${x}ul.cek li[data-done],${x}li[data-cek][data-done]{text-decoration:line-through;opacity:.65}
+${x}.narasi{text-indent:2em}
+${x}.formal{text-align:justify}
+${x}.adegan{font-weight:bold;text-transform:uppercase}
+${x}.ket{font-style:italic}
+${x}.tokoh{text-align:center;text-transform:uppercase;font-weight:bold;margin:0;break-after:avoid}
+${x}.dialog{margin-left:15%;margin-right:15%}`;
+
+// Format awal, hanya dipakai saat tulisan baru dibuat.
+const escapeHtml = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const TEMPLATES = {
+  catatan: () => '<ul><li>Poin pertama</li><li>Poin kedua</li></ul><ul><li data-cek="">Hal yang perlu dikerjakan</li></ul>',
+  cerita: title => `<h2 align="center">${escapeHtml(title)}</h2><p class="narasi">Tulis pembuka ceritamu di sini.</p><p class="narasi">Lanjutkan dengan peristiwa berikutnya.</p>`,
+  dokumen: title => `<h2 align="center">${escapeHtml(title)}</h2><h3>Subjudul</h3><p class="formal">Tulis isi dokumen dengan bahasa formal di sini.</p>`,
+  naskah: () => '<p class="adegan">Adegan 1 - Ruang tamu - Pagi</p><p class="ket">(Keterangan adegan.)</p><p class="tokoh">Nama tokoh</p><p class="dialog">Tulis dialog di sini.</p>'
+};
+// Pilihan gaya baris per varian: [label, elemen, kelas].
+const BLOCKS = {
+  cerita: [['Judul','h2',''], ['Paragraf','p','narasi']],
+  dokumen: [['Judul','h2',''], ['Subjudul','h3',''], ['Isi','p','formal']],
+  naskah: [['Adegan','p','adegan'], ['Keterangan','p','ket'], ['Nama tokoh','p','tokoh'], ['Dialog','p','dialog']]
+};
+const NEXT_LINE = {adegan:'ket', ket:'tokoh', tokoh:'dialog', dialog:'tokoh'};
+
+/* ---------- Pengaturan ---------- */
+const DEFAULTS = {theme:'system', font:'Georgia', size:16, autosave:true, templates:{catatan:true, cerita:true, dokumen:true, naskah:true}};
+function loadSettings(){
+  const s = JSON.parse(JSON.stringify(DEFAULTS));
+  try{
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+    const legacy = localStorage.getItem(THEME); // kunci tema versi lama
+    if(raw && typeof raw === 'object'){
+      if(['light','dark','system'].includes(raw.theme)) s.theme = raw.theme;
+      if(raw.font in FONTS) s.font = raw.font;
+      if(SIZES.includes(raw.size)) s.size = raw.size;
+      if(typeof raw.autosave === 'boolean') s.autosave = raw.autosave;
+      for(const k of Object.keys(s.templates)) if(typeof raw.templates?.[k] === 'boolean') s.templates[k] = raw.templates[k];
+    }else if(legacy === 'light' || legacy === 'dark') s.theme = legacy;
+  }catch(e){}
+  return s;
+}
+let settings = loadSettings();
+function saveSettings(){
+  try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+  catch(e){ toast('Pengaturan tidak bisa disimpan di browser ini dan hanya berlaku sampai halaman ditutup.', true); }
+}
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const dark = settings.theme === 'dark' || (settings.theme === 'system' && darkQuery.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('#theme').textContent = dark ? '☀️ Terang' : '🌙 Gelap';
+}
+function storedCount(){
+  try{ return Store.all().length; }catch(e){ return null; }
+}
+function renderSettings(){
+  document.querySelectorAll('input[name=theme]').forEach(r => r.checked = r.value === settings.theme);
+  $('#setFont').value = settings.font;
+  $('#setSize').value = settings.size;
+  $('#setAuto').checked = settings.autosave;
+  document.querySelectorAll('[data-tpl]').forEach(c => c.checked = settings.templates[c.dataset.tpl]);
+  const n = storedCount();
+  $('#storeCount').textContent = n === null ? 'Penyimpanan tidak bisa dibaca di browser ini.' : `Jumlah tulisan tersimpan: ${n}`;
+}
+
+/* Lapisan penyimpanan. Ganti isi Store saat beralih ke cloud. */
+const Store = {
+  all(){
+    const list = JSON.parse(localStorage.getItem(KEY) || '[]');
+    if(!Array.isArray(list)) throw new Error('Data rusak');
+    return list;
+  },
+  write(list){ localStorage.setItem(KEY, JSON.stringify(list)); },
+  put(doc){
+    const list = this.all(), i = list.findIndex(d => d.id === doc.id);
+    if(i < 0) list.push(doc); else list[i] = doc;
+    this.write(list);
+  },
+  remove(id){ this.write(this.all().filter(d => d.id !== id)); }
+};
+
+let baseHtml = '', resolving = false, hold = false, lastFail = '', loadedTitle = '', cameFrom = 'beranda', lastView, previewOpen = false, previewAuto = false, current = null, editor = null, dirty = false, timer = 0, range = null, held = null, menuLock = false, hist = null, histMute = 0, creating = false, newType = 'catatan', toastTimer = 0;
+
+function toast(msg, error){
+  const t = $('#toast');
+  t.textContent = msg; t.className = error ? 'error' : ''; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.hidden = true, error ? 7000 : 2500);
+}
+function readDocs(){
+  try{ return Store.all().sort((a,b) => b.updated - a.updated); }
+  catch(e){ toast('Penyimpanan tidak bisa dibaca. Periksa pengaturan browser.', true); return []; }
+}
+function el(tag, props, ...kids){
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+}
+function clean(html){
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  t.content.querySelectorAll('script,style,iframe,object,embed,link,meta,form,img,svg,math,video,audio,source,base,input,button,textarea,select,template').forEach(n => n.remove());
+  t.content.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => {
+    if(/^on/i.test(a.name) || /^(id|href|src|srcset|background)$/i.test(a.name) || (a.name === 'style' && /url\(|\\/i.test(a.value))) n.removeAttribute(a.name);
+  }));
+  return t.innerHTML;
+}
+function snippet(html){
+  const t = document.createElement('template');
+  t.innerHTML = html.replace(/<(br|\/?(div|p|h[1-3]|ul|li))\b[^>]*>/gi, '$& ');
+  return t.content.textContent.trim().slice(0,110) || 'Belum ada isi.';
+}
+// Judul dibandingkan tanpa spasi di tepi (data lama atau cadangan bisa memuat spasi tepi; kolom judul selalu dipangkas).
+const normTitle = t => String(t).trim() || 'Tanpa judul';
+const sameTitle = (a, b) => normTitle(a) === normTitle(b);
+const date = ms => new Date(ms).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'});
+
+function ask({title, text = '', value = null, ok = 'OK', danger = false, choices}){
+  return new Promise(resolve => {
+    const d = $('#dialog'), input = $('#dInput');
+    if(d.open) return resolve(null);
+    $('#dTitle').textContent = title; $('#dText').textContent = text;
+    input.hidden = value === null; input.value = value || ''; input.required = value !== null;
+    const buttons = (choices || [[ok, 'ok', danger ? 'danger' : 'primary']])
+      .map(([label, val, cls]) => el('button', {value:val, className:cls, textContent:label}));
+    const cancel = el('button', {type:'button', textContent:'Batal', onclick:() => d.close('')});
+    $('#dButtons').replaceChildren(cancel, ...buttons);
+    d.returnValue = '';
+    d.onclose = () => {
+      const r = d.returnValue;
+      resolve(!r ? null : value !== null ? input.value.trim() : r);
+    };
+    d.showModal();
+    if(value !== null) input.select();
+  });
+}
+
+/* ---------- Daftar tulisan ---------- */
+function card(doc, manage){
+  // Beranda menampilkan waktu dibuat; Perpustakaan menampilkan waktu diubah.
+  const open = el('button', {className:'primary', textContent:'Buka', onclick:() => location.hash = 'editor/' + doc.id});
+  const row = el('div', {className:'row'}, open);
+  if(manage) row.append(
+    el('button', {textContent:'Unduh', onclick:() => download(doc.id)}),
+    el('button', {textContent:'Ganti judul', onclick:() => rename(doc.id)}),
+    el('button', {textContent:'Hapus', className:'danger', onclick:() => remove(doc.id)})
+  );
+  return el('article', {className:'card'},
+    el('span', {className:'tag', textContent:TYPES[doc.type]?.name || 'Catatan'}),
+    el('h3', {textContent:doc.title}),
+    el('p', {textContent:snippet(doc.html)}),
+    el('p', {textContent:manage ? 'Diubah ' + date(doc.updated) : 'Dibuat ' + date(doc.created || doc.updated)}),
+    row);
+}
+function renderRecent(){
+  const list = readDocs().slice(0,4);
+  $('#recent').replaceChildren(...(list.length ? list.map(d => card(d,false))
+    : [el('div', {className:'empty', textContent:'Belum ada tulisan. Klik "Mulai Menulis" untuk membuat yang pertama.'})]));
+}
+function renderLibrary(){
+  const q = $('#search').value.trim().toLowerCase(), type = $('#filter').value;
+  const list = readDocs().filter(d => d.title.toLowerCase().includes(q) && (!type || d.type === type));
+  $('#library').replaceChildren(...(list.length ? list.map(d => card(d,true))
+    : [el('div', {className:'empty', textContent:q || type ? 'Tidak ada tulisan yang cocok.' : 'Perpustakaan masih kosong.'})]));
+}
+async function rename(id){
+  const doc = readDocs().find(d => d.id === id);
+  if(!doc) return;
+  const title = await ask({title:'Ganti judul', value:doc.title, ok:'Simpan'});
+  if(!title) return;
+  try{
+    // Baca ulang setelah dialog: hanya judul yang diubah, isi terbaru tidak tertimpa.
+    const list = Store.all(), i = list.findIndex(d => d.id === id);
+    if(i < 0){ renderLibrary(); return toast('Tulisan ini sudah dihapus.', true); }
+    // Judul sudah diganti di tempat lain selagi dialog terbuka: jangan timpa judul terbaru.
+    if(!sameTitle(list[i].title, doc.title) && !sameTitle(list[i].title, title)){
+      renderLibrary();
+      return toast(`Judul sudah diganti di tab lain menjadi "${list[i].title}". Penggantian nama Anda tidak disimpan. Ulangi bila perlu.`, true);
+    }
+    if(list[i].title === title){ renderLibrary(); return toast('Judul sudah sama.'); }
+    list[i] = {...list[i], title, updated:Date.now()};
+    Store.write(list); renderLibrary(); toast('Judul diganti.');
+  }
+  catch(e){ toast('Gagal mengganti judul. Penyimpanan penuh atau diblokir.', true); }
+}
+async function remove(id){
+  let doc = readDocs().find(d => d.id === id), changedNote = '';
+  while(doc){
+    if(!await ask({title: changedNote ? 'Tulisan berubah, hapus tetap?' : 'Hapus tulisan?',
+      text: changedNote + `"${doc.title}" akan dihapus permanen.`, ok:'Hapus', danger:true})) return;
+    // Baca ulang setelah dialog: bila tulisan berubah di tab lain, batalkan dan minta konfirmasi ulang.
+    let latest;
+    try{ latest = Store.all().find(d => d.id === id); }
+    catch(e){ return toast('Gagal menghapus tulisan.', true); }
+    if(!latest){ renderLibrary(); return toast('Tulisan ini sudah dihapus di tab lain.'); }
+    if(latest.title !== doc.title || latest.html !== doc.html || latest.updated !== doc.updated){
+      renderLibrary();
+      doc = latest;
+      changedNote = 'Tulisan ini baru saja diubah di tab lain. Penghapusan dibatalkan. Periksa versi terbaru sebelum menghapus. ';
+      continue;
+    }
+    try{ Store.remove(id); renderLibrary(); toast('Tulisan dihapus.'); }
+    catch(e){ toast('Gagal menghapus tulisan.', true); }
+    return;
+  }
+}
+
+/* ---------- Editor ---------- */
+function setStatus(text, error){
+  const s = $('#status');
+  s.textContent = text; s.className = 'status' + (error ? ' error' : '');
+}
+function count(){
+  const text = editor.innerText.replace(/\u200b/g,'');
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  $('#count').textContent = `${words} kata · ${[...text.replace(/\n/g,'')].length} karakter`;
+}
+function changed(){
+  dirty = true; setStatus(settings.autosave ? 'Belum disimpan...' : 'Belum disimpan (autosave nonaktif)'); count();
+  clearTimeout(timer);
+  if(settings.autosave && !hold) timer = setTimeout(() => save(true), 800);
+}
+// Simpan dengan pemeriksaan konflik: tidak pernah menimpa isi yang berubah di tab lain
+// dan tidak menghidupkan kembali tulisan yang sudah dihapus.
+function save(auto){
+  clearTimeout(timer);
+  if(!current) return true;
+  if(resolving || (auto === true && hold)){ lastFail = 'conflict'; return false; }
+  try{
+    const typed = $('#docTitle').value.trim() || 'Tanpa judul';
+    const stored = Store.all().find(d => d.id === current.id);
+    const html = editor.innerHTML;
+    if(!stored) return conflict('deleted');
+    if(stored.html !== baseHtml && stored.html !== html) return conflict('changed');
+    // Judul diganti di tempat lain: ikuti jika tidak diubah di sini; konflik jika diubah di dua sisi.
+    let title = typed;
+    if(sameTitle(stored.title, typed)) title = stored.title;   // judul tidak berubah (selisih spasi tepi saja): biarkan apa adanya
+    else if(!sameTitle(stored.title, loadedTitle)){
+      if(sameTitle(typed, loadedTitle)) title = stored.title;
+      else return conflict('title', stored.title);
+    }
+    if(!sameTitle(title, typed)) $('#docTitle').value = title;
+    const next = {...stored, title, html, updated:Date.now()};
+    Store.put(next);
+    current = next; loadedTitle = title; baseHtml = html;
+    dirty = false; hold = false;
+    setStatus('Tersimpan ' + new Date().toLocaleTimeString('id-ID'));
+    return true;
+  }catch(e){
+    dirty = true; lastFail = 'storage';
+    setStatus('Gagal menyimpan!', true);
+    toast('Gagal menyimpan. Penyimpanan penuh atau diblokir. Isi editor masih aman; ekspor tulisanmu sebagai cadangan.', true);
+    return false;
+  }
+}
+function conflict(kind, other){
+  lastFail = 'conflict'; dirty = true;
+  setStatus('Konflik: belum disimpan', true);
+  toast(kind === 'deleted' ? 'Tulisan ini dihapus dari tab lain. Pilih cara menyimpannya.'
+    : kind === 'title' ? 'Judul tulisan ini juga diganti di tab lain. Pilih cara menyimpannya.'
+    : 'Tulisan ini diubah di tab lain. Pilih cara menyimpannya.', true);
+  resolveConflict(kind, other);
+  return false;
+}
+async function resolveConflict(kind, other){
+  if(resolving || $('#dialog').open){ hold = true; return; }
+  resolving = true;
+  const gone = kind === 'deleted', titleOnly = kind === 'title';
+  const choice = await ask({
+    title: gone ? 'Tulisan sudah dihapus' : titleOnly ? 'Judul diganti di tab lain' : 'Tulisan diubah di tab lain',
+    text: titleOnly
+      ? `Judul tulisan ini juga diganti di tab lain menjadi "${other}". "Simpan sebagai salinan" menyimpan tulisan ini dengan judul Anda sebagai tulisan baru dan membiarkan versi tersimpan. "Pakai judul tersimpan" menyimpan isi editor dengan judul dari tab lain.`
+      : gone
+      ? 'Tulisan ini dihapus dari tab lain, dan perubahan Anda belum tersimpan. "Simpan sebagai salinan" membuat tulisan baru dari isi editor. "Buang perubahan" menutup editor tanpa menyimpan.'
+      : 'Isi tulisan ini berubah di tab lain sejak Anda membukanya. "Simpan sebagai salinan" menyimpan isi editor sebagai tulisan baru dan membiarkan versi tersimpan. "Pertahankan versi tersimpan" membuang perubahan di editor ini.',
+    choices:[['Simpan sebagai salinan','copy','primary'], [gone ? 'Buang perubahan' : titleOnly ? 'Pakai judul tersimpan' : 'Pertahankan versi tersimpan','keep', titleOnly ? '' : 'danger']]});
+  resolving = false;
+  if(!current) return;
+  if(!choice){ hold = true; setStatus('Konflik belum diselesaikan. Tekan Simpan untuk memilih.', true); return; }
+  if(choice === 'copy'){
+    try{
+      const id = newId();
+      const copy = {...current, id, title:($('#docTitle').value.trim() || 'Tanpa judul') + ' (salinan)', html:editor.innerHTML, updated:Date.now()};
+      Store.put(copy);
+      current = copy; baseHtml = copy.html; dirty = false; hold = false;
+      location.hash = 'editor/' + id;
+      toast('Disimpan sebagai salinan. Versi di tab lain tidak diubah.');
+    }catch(e){
+      hold = true;
+      toast('Gagal membuat salinan. Penyimpanan penuh atau diblokir. Isi editor masih aman.', true);
+    }
+    return;
+  }
+  if(titleOnly){
+    // Isi tidak bentrok: simpan isi editor dengan judul yang sudah tersimpan.
+    $('#docTitle').value = loadedTitle = other; hold = false;
+    if(save()) toast('Disimpan dengan judul dari tab lain.');
+    return;
+  }
+  dirty = false; hold = false;
+  const latest = gone ? null : readDocs().find(d => d.id === current.id);
+  if(latest){ openEditor(latest); toast('Versi tersimpan dipertahankan.'); }
+  else{ location.hash = cameFrom; toast('Perubahan dibuang.'); }
+}
+
+// Jenis dan ukuran huruf dasar tulisan; tulisan lama tanpa data ini memakai Georgia 16.
+const baseOf = doc => ({font: doc.font in FONTS ? doc.font : 'Georgia', size: SIZES.includes(doc.size) ? doc.size : 16});
+function openEditor(doc){
+  current = doc; dirty = false; range = null;
+  // Elemen baru tiap membuka, agar riwayat undo tidak tercampur antar tulisan.
+  editor = el('div', {id:'editor', contentEditable:'true', spellcheck:false});
+  editor.setAttribute('role','textbox');
+  editor.setAttribute('aria-multiline','true');
+  editor.setAttribute('aria-label','Isi tulisan');
+  editor.dataset.placeholder = TYPES[doc.type]?.ph || 'Mulai menulis...';
+  const base = baseOf(doc);
+  editor.style.fontFamily = FONTS[base.font];
+  editor.style.fontSize = base.size + 'px';
+  editor.innerHTML = clean(doc.html);
+  // Daftar cek versi lama ditandai per daftar; ubah menjadi tanda per baris.
+  editor.querySelectorAll('ul.cek').forEach(ul => {
+    ul.querySelectorAll(':scope > li').forEach(li => li.setAttribute('data-cek',''));
+    ul.removeAttribute('class');
+  });
+  editor.addEventListener('beforeinput', e => {
+    // Urungkan/ulangi memakai riwayat sendiri agar format, gaya baris, dan daftar cek ikut tercatat.
+    if(e.inputType === 'historyUndo'){ e.preventDefault(); undo(); }
+    else if(e.inputType === 'historyRedo'){ e.preventDefault(); redo(); }
+    else if(!histMute) markBefore();   // saat perintah internal berjalan, seleksi awal sudah dicatat pemanggil
+  });
+  editor.addEventListener('input', e => {
+    if(editor.innerHTML === '<br>') editor.innerHTML = '';
+    if(e.inputType === 'insertParagraph') afterEnter();
+    if(!histMute) histPush(TYPING.has(e.inputType) ? 'type' : 'other');
+    changed();
+  });
+  editor.addEventListener('keydown', e => {
+    if(!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if(k === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if(k === 'y'){ e.preventDefault(); redo(); }
+  });
+  // Klik kotak di kiri baris daftar cek untuk menandai selesai.
+  const onBox = e => {
+    const li = e.target.closest && e.target.closest('li[data-cek]');
+    return li && e.clientX < li.getBoundingClientRect().left + 4 ? li : null;
+  };
+  // Tekan kotak tidak memindahkan kursor atau memunculkan keyboard.
+  editor.addEventListener('mousedown', e => { if(onBox(e)) e.preventDefault(); });
+  editor.addEventListener('click', e => {
+    const li = onBox(e);
+    if(li){ markBefore(); li.toggleAttribute('data-done'); histPush('fmt'); changed(); }
+  });
+  editor.addEventListener('pointerdown', () => { menuLock = false; held = null; });
+  // Tempel sebagai teks polos agar format asing tidak merusak tulisan.
+  editor.addEventListener('paste', e => {
+    e.preventDefault();
+    markBefore(); if(hist) hist.kind = '';
+    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  });
+  editor.addEventListener('drop', e => e.preventDefault());
+  $('#editorWrap').replaceChildren(editor);
+  $('#docTitle').value = doc.title;
+  loadedTitle = doc.title; baseHtml = doc.html; hold = false;
+  $('#back').textContent = cameFrom === 'perpustakaan' ? '← Perpustakaan' : '← Beranda';
+  $('#docType').textContent = TYPES[doc.type]?.name || 'Catatan';
+  setStatus('Tersimpan ' + date(doc.updated));
+  $('#font').value = base.font;
+  $('#size').value = String(SIZES.indexOf(base.size) + 1);
+  held = null; menuLock = false;
+  histReset();
+  const blocks = BLOCKS[doc.type];
+  $('#block').hidden = !blocks;
+  $('#block').replaceChildren(el('option', {value:'', textContent:'Gaya baris'}),
+    ...(blocks || []).map((b,i) => el('option', {value:i, textContent:b[0]})));
+  document.querySelectorAll('[data-list]').forEach(b => b.hidden = doc.type !== 'catatan');
+  count();
+}
+function restoreCursor(){
+  // Pakai seleksi aktif; pulihkan seleksi terakhir hanya jika sudah keluar dari editor.
+  const s = getSelection();
+  let inside = s.rangeCount && editor.contains(s.anchorNode) && editor.contains(s.focusNode);
+  // Editor tidak fokus (keyboard HP ditutup) dan seleksi menciut: pakai blok terakhir.
+  if(inside && document.activeElement !== editor && s.isCollapsed && range && !range.collapsed
+     && editor.contains(range.startContainer) && editor.contains(range.endContainer)) inside = false;
+  editor.focus();
+  if(!inside){
+    // Bila belum pernah menyentuh teks, letakkan kursor di akhir tulisan.
+    if(!range){
+      range = document.createRange();
+      range.selectNodeContents(editor); range.collapse(false);
+    }
+    s.removeAllRanges(); s.addRange(range);
+  }
+}
+// Jalankan perintah editor tanpa mencatat langkah undo sendiri; pemanggil mencatat satu langkah utuh.
+function quiet(fn){
+  histMute++; editor.classList.add('quiet'); void editor.offsetHeight;
+  try{ return fn(); } finally{ editor.classList.remove('quiet'); histMute--; }
+}
+function run(cmd, val = null){
+  quiet(() => {
+    document.execCommand('styleWithCSS', false, false);
+    document.execCommand(cmd, false, val);
+  });
+}
+function format(cmd, val = null){
+  restoreCursor(); markBefore();
+  run(cmd, val);
+  histPush('fmt'); changed(); toolbarState();
+}
+/* ---------- Riwayat urungkan/ulangi (per tulisan) ---------- */
+const TYPING = new Set(['insertText','insertCompositionText','deleteContentBackward','deleteContentForward']);
+function rangeOffsets(r){
+  const pre = document.createRange();
+  pre.selectNodeContents(editor); pre.setEnd(r.startContainer, r.startOffset);
+  const a = pre.toString().length;
+  return [a, a + r.toString().length];
+}
+function selOffsets(){
+  const s = getSelection();
+  if(!s.rangeCount || !editor.contains(s.anchorNode) || !editor.contains(s.focusNode)) return null;
+  return rangeOffsets(s.getRangeAt(0));
+}
+// Posisi kursor disimpan sebagai jalur di pohon DOM (teks bersebelahan dihitung satu unit), karena
+// offset teks saja tidak membedakan akhir satu baris dari awal baris berikutnya atau baris kosong.
+function unitsOf(parent){
+  const out = []; let prevText = false;
+  for(const n of parent.childNodes){
+    const t = n.nodeType === 3;
+    if(t && !n.length) continue;
+    if(t && prevText) out[out.length - 1].push(n); else out.push([n]);
+    prevText = t;
+  }
+  return out;
+}
+function pathOf(el){
+  const path = [];
+  for(let n = el; n !== editor; n = n.parentNode){
+    if(!n || !n.parentNode) return null;
+    const i = unitsOf(n.parentNode).findIndex(u => u.includes(n));
+    if(i < 0) return null;
+    path.unshift(i);
+  }
+  return path;
+}
+function encPoint(node, off){
+  if(node.nodeType === 3){
+    const parent = node.parentNode, us = unitsOf(parent), u = us.findIndex(x => x.includes(node));
+    if(u < 0) return null;
+    let o = off;
+    for(const m of us[u]){ if(m === node) break; o += m.length; }
+    const p = pathOf(parent);
+    return p && {p, u, o};
+  }
+  let k = 0, prevText = false;
+  for(let i = 0; i < off; i++){
+    const n = node.childNodes[i], t = n.nodeType === 3;
+    if(t && !n.length) continue;
+    if(!(t && prevText)) k++;
+    prevText = t;
+  }
+  const p = pathOf(node);
+  return p && {p, k};
+}
+function decPoint(pt){
+  let node = editor;
+  for(const idx of pt.p){
+    const u = unitsOf(node)[idx];
+    if(!u || u[0].nodeType !== 1) return null;
+    node = u[0];
+  }
+  if(pt.u !== undefined){
+    const u = unitsOf(node)[pt.u];
+    if(!u || u[0].nodeType !== 3) return null;
+    let o = pt.o;
+    for(const m of u){ if(o <= m.length) return [m, o]; o -= m.length; }
+    return null;
+  }
+  let k = 0, prevText = false;
+  for(let i = 0; i < node.childNodes.length; i++){
+    const n = node.childNodes[i], t = n.nodeType === 3;
+    if(t && !n.length) continue;
+    if(!(t && prevText)){ if(k === pt.k) return [node, i]; k++; }
+    prevText = t;
+  }
+  return k === pt.k ? [node, node.childNodes.length] : null;
+}
+function selSnap(){
+  const s = getSelection();
+  if(!s.rangeCount || !editor.contains(s.anchorNode) || !editor.contains(s.focusNode)) return null;
+  const r = s.getRangeAt(0);
+  return {o: rangeOffsets(r), a: encPoint(r.startContainer, r.startOffset), e: encPoint(r.endContainer, r.endOffset)};
+}
+function restoreSnap(snap){
+  if(!snap) return;
+  try{
+    const a = snap.a && decPoint(snap.a), e = snap.e && decPoint(snap.e);
+    if(a && e){
+      const r = document.createRange();
+      r.setStart(a[0], a[1]); r.setEnd(e[0], e[1]);
+      const o = rangeOffsets(r);   // pastikan hasilnya sama dengan teks yang terpilih saat disimpan
+      if(o[0] === snap.o[0] && o[1] === snap.o[1]){
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        return;
+      }
+    }
+  }catch(err){}
+  setOffsets(snap.o);
+}
+function setOffsets(o){
+  if(!o) return;
+  const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT), r = document.createRange();
+  let pos = 0, startSet = false, endSet = false, last = null;
+  for(let n; (n = walker.nextNode());){
+    last = n;
+    if(!startSet && o[0] <= pos + n.length){ r.setStart(n, o[0] - pos); startSet = true; }
+    if(startSet && o[1] <= pos + n.length){ r.setEnd(n, o[1] - pos); endSet = true; break; }
+    pos += n.length;
+  }
+  if(!startSet){ r.selectNodeContents(editor); r.collapse(false); }
+  else if(!endSet && last) r.setEnd(last, last.length);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+// Riwayat menyimpan selisih antar-keadaan (bagian tengah yang berubah), bukan salinan penuh HTML.
+// Hanya keadaan terkini yang disimpan utuh (hist.cur); keadaan lain dihitung dari selisih.
+const HIST_MAX_STEPS = 150, HIST_MAX_CHARS = 1500000, HIST_GROUP_MAX = 20000;
+const histSize = e => (e.add ? e.add.length : 0) + (e.rem ? e.rem.length : 0);
+function diffHtml(a, b){
+  const max = Math.min(a.length, b.length);
+  let p = 0; while(p < max && a.charCodeAt(p) === b.charCodeAt(p)) p++;
+  let q = 0; while(q < max - p && a.charCodeAt(a.length - 1 - q) === b.charCodeAt(b.length - 1 - q)) q++;
+  return {p, q, rem:a.slice(p, a.length - q), add:b.slice(p, b.length - q)};
+}
+const patchFwd = (e, old) => old.slice(0, e.p) + e.add + old.slice(old.length - e.q);
+const patchBack = (e, now) => now.slice(0, e.p) + e.rem + now.slice(now.length - e.q);
+function histReset(){
+  hist = {list:[{pre:null, sel:null}], i:0, cur:editor.innerHTML, kind:'', t:0, pre:null};
+  updUndo();
+}
+function markBefore(){ if(hist) hist.pre = selSnap(); }
+function histTrim(){
+  const size = () => hist.list.reduce((n, e) => n + histSize(e), 0);
+  // Buang langkah tertua bila terlalu banyak atau terlalu besar; keadaan terkini selalu tetap ada.
+  while(hist.i > 1 && (hist.list.length > HIST_MAX_STEPS || size() > HIST_MAX_CHARS)){ hist.list.shift(); hist.i--; }
+  // Satu langkah saja sudah melewati batas (misalnya tempel teks raksasa): kosongkan riwayat.
+  if(size() > HIST_MAX_CHARS){ hist.list = [{pre:null, sel:null}]; hist.i = 0; hist.kind = ''; }
+}
+function histPush(kind){
+  if(!hist) return;
+  const html = editor.innerHTML, now = Date.now();
+  if(html === hist.cur) return;
+  const top = hist.list[hist.i];
+  if(kind === 'type' && hist.kind === 'type' && hist.i > 0 && hist.i === hist.list.length - 1 && now - hist.t < 1000 && histSize(top) < HIST_GROUP_MAX){
+    // Ketikan beruntun: gabungkan ke langkah terakhir (hitung ulang selisih dari keadaan sebelumnya).
+    Object.assign(top, diffHtml(patchBack(top, hist.cur), html));
+    top.sel = selSnap(); hist.cur = html; hist.t = now; histTrim(); updUndo(); return;
+  }
+  hist.list.length = hist.i + 1;
+  hist.list.push({...diffHtml(hist.cur, html), pre:hist.pre, sel:selSnap()});
+  hist.i = hist.list.length - 1; hist.cur = html; hist.kind = kind; hist.t = now;
+  histTrim(); updUndo();
+}
+function histGo(step){
+  if(!hist) return;
+  const to = hist.i + step;
+  if(to < 0 || to >= hist.list.length) return;
+  const e = step < 0 ? hist.list[hist.i] : hist.list[to];
+  const ok = step < 0 ? hist.cur.length === e.p + e.add.length + e.q : hist.cur.length === e.p + e.rem.length + e.q;
+  if(!ok){ histReset(); return; } // riwayat tidak konsisten: mulai ulang riwayat, isi tulisan tidak disentuh
+  const html = step < 0 ? patchBack(e, hist.cur) : patchFwd(e, hist.cur);
+  const from = hist.list[hist.i], target = hist.list[to];
+  editor.innerHTML = html;
+  editor.focus();
+  restoreSnap(step < 0 ? from.pre || target.sel : target.sel);
+  range = getSelection().rangeCount ? getSelection().getRangeAt(0).cloneRange() : range;
+  if(editor.innerHTML !== html){ histReset(); }   // browser menormalkan HTML: mulai ulang agar selisih tetap valid
+  else{ hist.i = to; hist.cur = html; hist.kind = ''; updUndo(); }
+  changed(); toolbarState();
+}
+const undo = () => histGo(-1), redo = () => histGo(1);
+function updUndo(){
+  const u = document.querySelector('[data-cmd=undo]'), r = document.querySelector('[data-cmd=redo]');
+  if(u) u.disabled = !hist || hist.i === 0;
+  if(r) r.disabled = !hist || hist.i >= hist.list.length - 1;
+}
+// Elemen terdekat dari posisi kursor, hanya di dalam editor.
+function atCursor(selector){
+  let n = getSelection().anchorNode;
+  if(n && n.nodeType === 3) n = n.parentElement;
+  const found = n && n.closest(selector);
+  return found && found !== editor && editor.contains(found) ? found : null;
+}
+function afterEnter(){
+  const li = atCursor('li'), line = atCursor('p');
+  if(li && !li.textContent) li.removeAttribute('data-done');
+  if(line && !line.textContent){
+    const previous = line.previousElementSibling;
+    if(previous && NEXT_LINE[previous.className]) line.className = NEXT_LINE[previous.className];
+  }
+}
+// Baris daftar yang berisi kursor atau ikut diblok.
+function selectedItems(){
+  const r = getSelection().getRangeAt(0);
+  if(r.collapsed){
+    const here = atCursor('li');
+    if(here) return [here];
+    // Editor kosong: browser meletakkan kursor di editor, bukan di dalam baris daftar.
+    const s = getSelection();
+    if(s.anchorNode === editor){
+      const n = editor.childNodes[s.anchorOffset] || editor.lastChild;
+      const li = n && n.nodeType === 1 ? (n.matches('li') ? n : n.querySelector('li')) : null;
+      if(li) return [li];
+    }
+    return [];
+  }
+  return [...editor.querySelectorAll('li')].filter(li => r.intersectsNode(li));
+}
+// Tanda cek disimpan per baris, sehingga baris lain tidak ikut berubah.
+// Ada teks terpilih yang belum berada di dalam daftar?
+function selectionHasPlainText(){
+  const r = getSelection().getRangeAt(0);
+  if(r.collapsed) return false;
+  const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+  for(let n; (n = walker.nextNode());){
+    if(n.nodeValue.trim() && r.intersectsNode(n) && selectedLength(n, r) && !n.parentElement.closest('li')) return true;
+  }
+  return false;
+}
+function toggleList(kind){
+  restoreCursor(); markBefore();
+  let items = selectedItems();
+  const cek = kind === 'cek';
+  const plain = selectionHasPlainText();
+  if(!plain && items.length && items.every(li => li.hasAttribute('data-cek') === cek)){
+    items.forEach(li => { li.removeAttribute('data-cek'); li.removeAttribute('data-done'); });
+    quiet(() => document.execCommand('insertUnorderedList'));
+  }else{
+    if(!items.length || plain){
+      // Baris biasa ikut diubah menjadi daftar, bersama baris daftar yang sudah ada.
+      // Status "selesai" dilepas dulu agar coretannya tidak tertanam di teks, lalu dikembalikan.
+      const done = items.filter(li => li.hasAttribute('data-done')).map(li => li.textContent);
+      items.forEach(li => li.removeAttribute('data-done'));
+      // Perintah bawaan browser bisa mengeluarkan baris yang sudah berupa daftar; ulangi bila perlu.
+      for(let i = 0; i < 3; i++){
+        quiet(() => document.execCommand('insertUnorderedList'));
+        if(!selectionHasPlainText()) break;
+      }
+      items = selectedItems();
+      if(cek) items.forEach(li => {
+        const i = done.indexOf(li.textContent);
+        if(i >= 0){ done.splice(i, 1); li.setAttribute('data-done', ''); }
+      });
+    }
+    items.forEach(li => {
+      li.toggleAttribute('data-cek', cek);
+      if(!cek) li.removeAttribute('data-done');
+    });
+    // Letakkan kursor di dalam baris pertama agar ketikan berikutnya masuk ke daftar.
+    if(items.length && !atCursor('li')){
+      const r = document.createRange(); r.selectNodeContents(items[0]); r.collapse(true);
+      getSelection().removeAllRanges(); getSelection().addRange(r);
+    }
+  }
+  histPush('fmt'); changed();
+}
+function setBlock(tag, cls){
+  restoreCursor(); markBefore();
+  const old = atCursor('p,h1,h2,h3,div');
+  const align = old ? old.style.textAlign || old.getAttribute('align') || '' : '';
+  run('formatBlock', tag);
+  const r = getSelection().getRangeAt(0);
+  const lines = [...editor.querySelectorAll(tag)].filter(n => r.intersectsNode(n));
+  lines.forEach(n => { n.className = cls; if(align) n.style.textAlign = align; });
+  histPush('fmt'); changed(); toolbarState();
+}
+// Jumlah karakter terpilih di dalam satu node teks (0 bila hanya menyentuh batas seleksi).
+function selectedLength(n, r){
+  let a = 0, b = n.length;
+  if(n === r.startContainer) a = r.startOffset; else if(r.comparePoint(n, 0) < 0) return 0;
+  if(n === r.endContainer) b = r.endOffset; else if(r.comparePoint(n, n.length) > 0) return 0;
+  return Math.max(0, b - a);
+}
+// Nilai format pada posisi kursor; '__mixed' bila teks yang diblok memiliki nilai berbeda-beda.
+function selectedValue(command, attr, fallback){
+  const s = getSelection();
+  const caret = () => String(document.queryCommandValue(command)).split(',')[0].replace(/["']/g,'');
+  if(!s.rangeCount || s.isCollapsed) return caret();
+  const r = s.getRangeAt(0), found = new Set();
+  const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+  for(let n; (n = walker.nextNode());){
+    if(!n.length || !r.intersectsNode(n) || !selectedLength(n, r)) continue;
+    // Spasi antar-blok (bukan isi tulisan) tidak dihitung.
+    if(!n.nodeValue.trim() && (n.parentElement === editor || /^(UL|OL)$/.test(n.parentElement.tagName))) continue;
+    const tagged = n.parentElement.closest(`font[${attr}]`);
+    found.add(tagged ? tagged.getAttribute(attr) : fallback);
+  }
+  if(!found.size) return caret();
+  return found.size === 1 ? [...found][0] : '__mixed';
+}
+function toolbarState(){
+  const base = baseOf(current || {});
+  const font = selectedValue('fontName', 'face', base.font);
+  $('#font').value = font === '__mixed' ? font : font in FONTS ? font : '';
+  const fallbackSize = String(SIZES.indexOf(base.size) + 1);
+  let size = selectedValue('fontSize', 'size', fallbackSize);
+  if(size !== '__mixed' && size === '3' && fallbackSize !== '3' && !atCursor('font[size]')) size = fallbackSize;
+  $('#size').value = size;
+  // Samakan kotak warna dengan warna teks, agar warna yang sama bisa dipilih lagi.
+  const rgb = String(document.queryCommandValue('foreColor')).match(/\d+/g);
+  if(rgb) $('#color').value = '#' + rgb.slice(0,3).map(n => (+n).toString(16).padStart(2,'0')).join('');
+  document.querySelectorAll('#toolbar [data-cmd]').forEach(b => {
+    if(/^(bold|italic|underline|justify)/.test(b.dataset.cmd))
+      b.setAttribute('aria-pressed', document.queryCommandState(b.dataset.cmd));
+  });
+}
+document.addEventListener('selectionchange', () => {
+  const s = getSelection();
+  // Selama menu font/ukuran/warna terbuka, seleksi tidak boleh menggantikan blok yang disimpan.
+  if(menuLock) return;
+  // Editor kehilangan fokus (keyboard HP ditutup) dan seleksi menciut: jangan timpa blok terakhir.
+  if(editor && document.activeElement !== editor && s.rangeCount && s.isCollapsed && range && !range.collapsed) return;
+  if(editor && s.rangeCount && editor.contains(s.anchorNode) && editor.contains(s.focusNode)){
+    range = s.getRangeAt(0).cloneRange();
+    toolbarState();
+  }
+});
+
+/* ---------- Ekspor ---------- */
+function saveFile(name, content, mime){
+  const url = URL.createObjectURL(new Blob([content], {type:mime + ';charset=utf-8'}));
+  const a = el('a', {href:url, download:name});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const fileName = title => title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/^[. ]+|[. ]+$/g,'').slice(0,100) || 'Tanpa judul';
+function toText(html){
+  const box = el('div', {innerHTML:clean(html)});
+  box.style.cssText = 'position:fixed;left:-9999px;top:0;width:700px;white-space:pre-wrap';
+  box.querySelectorAll('li').forEach(li => li.prepend(
+    li.hasAttribute('data-cek') || li.parentElement.classList.contains('cek') ? (li.hasAttribute('data-done') ? '[x] ' : '[ ] ') : '• '));
+  document.body.append(box);
+  const text = box.innerText;
+  box.remove();
+  return text;
+}
+// Judul tidak diulang bila tulisan sudah diawali judul yang sama.
+function hasHeading(html, title){
+  const first = el('template', {innerHTML:clean(html)}).content.firstElementChild;
+  return !!first && /^H[1-3]$/.test(first.tagName) && first.textContent.trim() === title;
+}
+function fillPaper(title, html, doc){
+  const base = baseOf(doc || {}), paper = $('#paper');
+  paper.innerHTML = clean(html);
+  paper.style.fontFamily = FONTS[base.font];
+  paper.style.fontSize = base.size + 'px';
+  if(!hasHeading(html, title)) paper.prepend(el('h1', {textContent:title}));
+  document.body.classList.add('printing');
+  document.title = fileName(title); // dipakai browser sebagai nama file PDF
+}
+function showPreview(doc){
+  fillPaper(doc.title, doc.html, doc);
+  $('#preview').classList.add('show'); previewOpen = true;
+  $('#preview').scrollTop = 0;
+}
+function closePreview(){
+  $('#preview').classList.remove('show');
+  $('#paper').replaceChildren();
+  document.body.classList.remove('printing');
+  document.title = 'RuangTulis';
+  previewOpen = false; previewAuto = false;
+}
+async function exportDoc(source){
+  const kind = await ask({title:'Unduh tulisan',
+    text:'TXT dan HTML langsung terunduh. PDF tidak langsung terunduh: pratinjau cetak A4 akan terbuka, lalu pilih "Cetak / Simpan sebagai PDF".',
+    choices:[['TXT','txt','primary'],['HTML','html','primary'],['Pratinjau Cetak / PDF','pdf','primary']]});
+  if(!kind) return;
+  // Ambil isi terbaru tepat saat mengekspor (editor tidak bisa diketik selama dialog terbuka).
+  const doc = typeof source === 'function' ? source() : source;
+  if(!doc) return;
+  const title = doc.title, file = fileName(title) + '.' + kind;
+  if(kind === 'pdf'){
+    showPreview(doc);
+    return;
+  }
+  if(kind === 'txt'){
+    saveFile(file, (hasHeading(doc.html, title) ? '' : title + '\n\n') + toText(doc.html), 'text/plain');
+  }else{
+    const safe = escapeHtml(title);
+    saveFile(file, `<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${safe}</title>
+<style>body{max-width:760px;margin:40px auto;padding:0 20px;font:${baseOf(doc).size}px/1.7 ${FONTS[baseOf(doc).font]};color:#22302a}.isi{white-space:pre-wrap;overflow-wrap:anywhere}${contentCss('')}</style></head>
+<body>${hasHeading(doc.html, title) ? '' : `<h1>${safe}</h1>`}<div class="isi">${clean(doc.html)}</div></body></html>`, 'text/html');
+  }
+  toast('File ' + kind.toUpperCase() + ' diunduh.');
+}
+function download(id){
+  const doc = readDocs().find(d => d.id === id);
+  if(doc) exportDoc(doc); else toast('Tulisan tidak ditemukan.', true);
+}
+
+/* ---------- Cadangkan & Pulihkan ---------- */
+function backup(){
+  let docs;
+  try{ docs = Store.all(); }
+  catch(e){ return toast('Gagal mencadangkan: penyimpanan tidak bisa dibaca.', true); }
+  if(!docs.length) return toast('Belum ada tulisan untuk dicadangkan.', true);
+  const day = new Date().toLocaleDateString('sv-SE');
+  saveFile(`RuangTulis cadangan ${day}.json`, JSON.stringify({app:'RuangTulis', format:1, exportedAt:Date.now(), docs}, null, 1), 'application/json');
+  toast(`Cadangan berisi ${docs.length} tulisan diunduh.`);
+}
+function readBackup(text){
+  const data = JSON.parse(text);
+  if(data?.app !== 'RuangTulis' || data.format !== 1 || !Array.isArray(data.docs) || !data.docs.length) throw new Error('format');
+  const ids = new Set(), time = t => Number.isFinite(t) && t > 0 && t < 8.64e15;
+  return data.docs.map(d => {
+    if(!d || typeof d.id !== 'string' || !/^[\w-]+$/.test(d.id) || ids.has(d.id) || !Object.prototype.hasOwnProperty.call(TYPES, d.type)
+      || typeof d.title !== 'string' || !d.title.trim() || typeof d.html !== 'string' || !time(d.created) || !time(d.updated)
+      || (d.font !== undefined && !(typeof d.font === 'string' && d.font in FONTS)) || (d.size !== undefined && !SIZES.includes(d.size)))
+      throw new Error('isi');
+    ids.add(d.id);
+    return {id:d.id, type:d.type, title:d.title, html:clean(d.html), created:d.created, updated:d.updated,
+      ...(d.font ? {font:d.font} : {}), ...(d.size ? {size:d.size} : {})};
+  });
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+// Kunci isi tulisan tanpa id dan tanpa cap waktu (dibuat/diubah), untuk mengenali tulisan yang sama persis.
+// Tulisan dianggap sama hanya bila jenis, judul, isi, font, dan ukurannya semua sama.
+const contentKey = (d, title) => [d.type, clean(d.html), d.font || '', d.size || '', title].join('\u0001');
+// Rencana pemulihan dari keadaan penyimpanan saat ini; sig berubah bila data terkait berubah.
+function planRestore(incoming){
+  const old = Store.all(), byId = new Map(old.map(d => [d.id, d]));
+  const keys = new Set(old.map(d => contentKey(d, d.title)));
+  // Sudah ada bila isinya sama persis dengan tulisan lain, termasuk salinan yang pernah dibuat.
+  const exists = d => keys.has(contentKey(d, d.title)) || keys.has(contentKey(d, d.title + ' (salinan)'));
+  const fresh = [], clash = [], seen = new Set(); let skipped = 0;
+  for(const d of incoming){
+    // Isi yang sama persis muncul dua kali di file cadangan itu sendiri: pulihkan satu saja.
+    const k = contentKey(d, d.title), again = seen.has(k);
+    seen.add(k);
+    if(again || exists(d)) skipped++;
+    else if(!byId.has(d.id)) fresh.push(d);
+    else clash.push(d);
+  }
+  // Tanda keadaan: tulisan lokal yang bentrok dibandingkan utuh (seluruh isinya), bukan hanya id, waktu, dan panjang teks.
+  const sig = JSON.stringify([fresh.map(d => d.id), clash.map(d => [d.id, old.filter(x => x.id === d.id)])]);
+  return {fresh, clash, skipped, sig};
+}
+async function restore(file){
+  let incoming;
+  try{ incoming = readBackup(await file.text()); }
+  catch(e){ return toast('Gagal memulihkan: file bukan cadangan RuangTulis yang valid. Tidak ada data yang diubah.', true); }
+  try{
+    const first = planRestore(incoming);
+    if(!first.fresh.length && !first.clash.length) return toast('Semua tulisan di cadangan sudah ada. Tidak ada yang diubah.');
+    const names = first.clash.slice(0,5).map(d => `"${d.title}"`).join(', ') + (first.clash.length > 5 ? ', ...' : '');
+    const mode = await ask({title:'Pulihkan cadangan?',
+      text:`${first.fresh.length} tulisan baru. ${first.skipped} sudah ada dan dilewati.` + (first.clash.length ? ` ${first.clash.length} tulisan memiliki id yang sama tetapi isinya berbeda: ${names}. Mau diapakan?` : ''),
+      choices: first.clash.length
+        ? [['Lewati yang bentrok','skip',''], ['Simpan sebagai salinan','copy','primary'], ['Timpa dengan cadangan','replace','danger']]
+        : [['Pulihkan','skip','primary']]});
+    if(!mode) return;
+    // Hitung ulang dari data terkini. Bila berubah (misalnya dari tab lain) selama dialog terbuka,
+    // batalkan agar tidak menimpa atau menggandakan tulisan.
+    const {fresh, clash, sig} = planRestore(incoming);
+    if(sig !== first.sig) return toast('Data berubah di tab lain saat dialog terbuka. Tidak ada yang diubah. Silakan pulihkan ulang.', true);
+    // Daftar lama dipertahankan apa adanya (termasuk bila ada id ganda); hanya menambah atau mengganti.
+    const out = Store.all(), ids = new Set(out.map(d => d.id));
+    const addCopy = d => {
+      let id; do id = newId(); while(ids.has(id));
+      ids.add(id); out.push({...d, id, title:d.title + ' (salinan)'});
+    };
+    fresh.forEach(d => { if(ids.has(d.id)) addCopy(d); else{ ids.add(d.id); out.push(d); } });
+    if(mode === 'replace') clash.forEach(d => { const i = out.findIndex(x => x.id === d.id); if(i >= 0) out[i] = d; else out.push(d); });
+    if(mode === 'copy') clash.forEach(addCopy);
+    Store.write(out);
+    renderLibrary(); renderSettings();
+    toast(`Berhasil memulihkan ${fresh.length + (mode === 'skip' ? 0 : clash.length)} tulisan.`);
+  }catch(e){
+    toast('Gagal memulihkan. Penyimpanan penuh, rusak, atau diblokir. Tulisan lama tidak diubah.', true);
+  }
+}
+
+/* ---------- Navigasi ---------- */
+function route(){
+  const [page, id] = (location.hash.slice(1) || 'beranda').split('/');
+  creating = false;
+  // Dialog konflik terbuka: tahan navigasi, biarkan dialog tetap terbuka.
+  if(resolving && current){
+    if(page !== 'editor' || id !== current.id){
+      history.replaceState(null, '', '#editor/' + current.id);
+      toast('Selesaikan pilihan konflik penyimpanan dulu.', true);
+    }
+    return;
+  }
+  // Tutup dialog yang masih terbuka, misalnya saat menekan tombol Kembali di HP.
+  if($('#dialog').open) $('#dialog').close('');
+  closePreview();
+  if(current){
+    if(dirty && !save()){
+      // Jangan tinggalkan editor bila tulisan belum berhasil disimpan.
+      if(page !== 'editor' || id !== current.id) history.replaceState(null, '', '#editor/' + current.id);
+      return;
+    }
+    current = null;
+  }
+  document.body.classList.remove('focus');
+  if(page === 'riwayat'){ location.replace('#pengaturan/pembaruan'); return; }
+  const known = ['beranda','baru','editor','perpustakaan','donasi','pengaturan'].includes(page);
+  let view = known ? page : 'beranda';
+  if(!known && page !== 'beranda') toast('Halaman tidak ditemukan atau belum tersedia.', true);
+  if(view === 'editor'){
+    const doc = readDocs().find(d => d.id === id);
+    if(doc){
+      // Ingat halaman asal editor agar tombol kembali menuju ke sana.
+      if(lastView !== 'editor'){
+        let from = lastView;
+        if(from === undefined){ try{ from = sessionStorage.getItem('ruangtulis.from'); }catch(e){} }
+        cameFrom = from === 'perpustakaan' ? 'perpustakaan' : 'beranda';
+        try{ sessionStorage.setItem('ruangtulis.from', cameFrom); }catch(e){}
+      }
+      openEditor(doc);
+    }
+    else{ view = 'beranda'; toast('Tulisan tidak ditemukan.', true); }
+  }
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('show', v.id === 'v-' + view));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.hash === '#' + view));
+  if(view === 'beranda') renderRecent();
+  if(view === 'perpustakaan') renderLibrary();
+  if(view === 'pengaturan') renderSettings();
+  if(view === 'baru'){ $('#newForm').reset(); $('#titleInput').focus(); }
+  if(view === 'donasi') toast('Info: pembayaran donasi belum tersedia. Cara mendukung lain ada di halaman ini.');
+  lastView = view;
+  if(view === 'pengaturan' && id === 'pembaruan') $('#s-pembaruan').scrollIntoView();
+  else scrollTo(0,0);
+}
+/* ---------- Inisialisasi ---------- */
+document.head.append(el('style', {textContent:contentCss('#editor ') + contentCss('#paper ')}));
+for(const [key, t] of Object.entries(TYPES)){
+  const b = el('button', {type:'button'}, el('b', {textContent:t.name}), el('small', {textContent:t.hint}));
+  b.setAttribute('aria-pressed', key === newType);
+  b.onclick = () => {
+    newType = key;
+    [...$('#types').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#titleInput').focus();
+  };
+  $('#types').append(b);
+  $('#filter').append(el('option', {value:key, textContent:t.name}));
+}
+$('#newForm').onsubmit = e => {
+  e.preventDefault();
+  if(creating) return; // klik ganda pada tombol Buat tidak membuat dua tulisan
+  const title = $('#titleInput').value.trim();
+  if(!title) return toast('Judul belum diisi.', true);
+  const doc = {id:newId(), type:newType, title, html:settings.templates[newType] ? TEMPLATES[newType](title) : '',
+    font:settings.font, size:settings.size, created:Date.now(), updated:Date.now()};
+  try{ Store.put(doc); creating = true; location.hash = 'editor/' + doc.id; }
+  catch(err){ toast('Gagal membuat tulisan. Penyimpanan penuh, rusak, atau diblokir.', true); }
+};
+const SOON = 'Coming Soon — Fitur ini belum tersedia';
+const comingSoon = () => toast(SOON);
+$('#donate').onclick = comingSoon;
+$('#comingSoon').onclick = comingSoon;
+$('#comingSoon').onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); comingSoon(); } };
+// Pengguna komputer (penunjuk halus, ada hover, layar lebar): beri tahu bahwa RuangTulis dioptimalkan untuk HP.
+(function(){
+  let seen = false;
+  try{ seen = sessionStorage.getItem('ruangtulis.note') === '1'; }catch(e){}
+  const desktop = matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth >= 900;
+  $('#desktopNote').hidden = seen || !desktop;
+  $('#closeNote').onclick = () => {
+    $('#desktopNote').hidden = true;
+    try{ sessionStorage.setItem('ruangtulis.note', '1'); }catch(e){}
+  };
+})();
+$('#start').onclick = $('#libNew').onclick = () => location.hash = 'baru';
+$('#cancelNew').onclick = () => location.hash = 'beranda';
+$('#back').onclick = () => location.hash = cameFrom; // route() menyimpan dulu dan menahan jika gagal
+$('#search').oninput = $('#filter').onchange = renderLibrary;
+$('#save').onclick = () => { hold = false; if(save()) toast('Tulisan disimpan.'); };
+$('#export').onclick = async () => {
+  hold = false;
+  if(!save()){
+    if(lastFail === 'conflict') return; // dialog konflik sedang menangani
+    if(!await ask({title:'Tulisan belum tersimpan',
+    text:'Penyimpanan di browser gagal, tetapi isi di editor masih aman. Ekspor isi terbaru dari editor sekarang? File yang diunduh bisa menjadi cadangan Anda.', ok:'Tetap Ekspor'})) return;
+  }
+  exportDoc(() => current && editor ? {...current, title:$('#docTitle').value.trim() || 'Tanpa judul', html:editor.innerHTML} : null);
+};
+$('#focusBtn').onclick = () => document.body.classList.add('focus');
+$('#exitFocus').onclick = () => document.body.classList.remove('focus');
+$('#backup').onclick = backup;
+$('#restore').onclick = () => $('#restoreFile').click();
+$('#restoreFile').onchange = e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if(file) restore(file);
+};
+document.querySelectorAll('[data-list]').forEach(b => b.onclick = () => toggleList(b.dataset.list));
+$('#block').onchange = e => {
+  const choice = BLOCKS[current.type]?.[e.target.value];
+  if(e.target.value !== '' && choice) useHeld();
+  if(e.target.value !== '' && choice) setBlock(choice[1], choice[2]);
+  e.target.value = '';
+};
+$('#doPrint').onclick = () => window.print();
+$('#closePreview').onclick = closePreview;
+// Ctrl+P saat menulis: tampilkan lembar cetak sementara.
+addEventListener('beforeprint', () => {
+  if(previewOpen || !current) return;
+  previewAuto = true;
+  showPreview({...current, title:$('#docTitle').value.trim() || 'Tanpa judul', html:editor.innerHTML});
+});
+addEventListener('afterprint', () => { if(previewAuto) closePreview(); });
+$('#docTitle').oninput = changed;
+$('#toolbar').addEventListener('mousedown', e => { if(e.target.closest('button')) e.preventDefault(); });
+$('#toolbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-cmd]');
+  if(!b) return;
+  if(b.dataset.cmd === 'undo') undo();
+  else if(b.dataset.cmd === 'redo') redo();
+  else format(b.dataset.cmd, b.dataset.val);
+});
+// Sebagian browser HP menghapus blok teks saat menu dibuka, jadi simpan dulu.
+document.querySelectorAll('#toolbar select, #color').forEach(c => {
+  const grab = () => { if(!menuLock){ held = range && range.cloneRange(); menuLock = true; } };
+  c.addEventListener('pointerdown', grab);
+  c.addEventListener('focus', grab);
+  // Menu ditutup tanpa memilih: lepaskan kunci seleksi.
+  c.addEventListener('blur', () => setTimeout(() => { if(document.activeElement !== c) menuLock = false; }, 0));
+});
+function useHeld(){
+  menuLock = false;
+  if(held && editor.contains(held.startContainer) && editor.contains(held.endContainer)){
+    editor.focus();
+    getSelection().removeAllRanges(); getSelection().addRange(held);
+  }
+  held = null;
+}
+$('#font').onchange = e => {
+  const name = e.target.value;
+  if(!name) return;
+  useHeld();
+  format('fontName', name);
+  if(getSelection().isCollapsed && editor.textContent)
+    toast('Font dipakai untuk ketikan berikutnya. Blok teks untuk mengubah tulisan yang sudah ada.');
+};
+$('#size').onchange = e => {
+  const size = e.target.value;
+  if(size){ useHeld(); format('fontSize', size); }
+};
+$('#color').onchange = e => { const color = e.target.value; useHeld(); format('foreColor', color); };
+$('#theme').onclick = () => {
+  settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  saveSettings(); applyTheme(); renderSettings();
+};
+darkQuery.addEventListener?.('change', applyTheme);
+for(const name of Object.keys(FONTS)) $('#setFont').append(el('option', {value:name, textContent:name}));
+for(const px of SIZES) $('#setSize').append(el('option', {value:px, textContent:px}));
+document.querySelectorAll('input[name=theme]').forEach(r => r.onchange = () => {
+  settings.theme = r.value; saveSettings(); applyTheme();
+});
+$('#setFont').onchange = e => { settings.font = e.target.value; saveSettings(); };
+$('#setSize').onchange = e => { settings.size = +e.target.value; saveSettings(); };
+$('#setAuto').onchange = e => { settings.autosave = e.target.checked; saveSettings(); };
+document.querySelectorAll('[data-tpl]').forEach(c => c.onchange = () => { settings.templates[c.dataset.tpl] = c.checked; saveSettings(); });
+$('#resetSettings').onclick = async () => {
+  if(!await ask({title:'Kembalikan pengaturan?', text:'Hanya pengaturan yang kembali ke bawaan. Tulisan Anda tidak dihapus.', ok:'Kembalikan'})) return;
+  settings = JSON.parse(JSON.stringify(DEFAULTS));
+  saveSettings(); applyTheme(); renderSettings(); toast('Pengaturan dikembalikan ke bawaan.');
+};
+$('#backup2').onclick = backup;
+$('#restore2').onclick = () => $('#restoreFile').click();
+$('#share').onclick = async () => {
+  const text = 'Coba RuangTulis, tempat menulis catatan, cerita, dokumen, dan naskah.';
+  try{ await navigator.clipboard.writeText(text); toast('Ajakan disalin.'); }
+  catch(e){ await ask({title:'Salin teks ini', value:text, ok:'Selesai'}); }
+};
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('#dialog').open){ if(previewOpen) closePreview(); else document.body.classList.remove('focus'); }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && current){
+    e.preventDefault();
+    hold = false;
+    if(save()) toast('Tulisan disimpan.');
+  }
+});
+addEventListener('beforeunload', e => {
+  if(current && dirty && !save()){ e.preventDefault(); e.returnValue = ''; }
+});
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ if(current && dirty) save(true); }
+  else syncFromStore();
+});
+addEventListener('hashchange', route);
+// Samakan editor dengan penyimpanan: dipakai saat tab lain mengubah data dan saat tab kembali terlihat
+// (browser HP sering menunda atau melewatkan peristiwa storage pada tab yang tidak aktif).
+function syncFromStore(){
+  try{
+    if(current){
+      const stored = Store.all().find(d => d.id === current.id);
+      const differs = !stored || stored.html !== baseHtml;
+      if(!dirty && differs){
+        if(!stored){
+          // Tulisan dihapus di tab lain: jangan tampilkan isi lama di editor.
+          if(resolving) return;
+          clearTimeout(timer); hold = false;
+          toast('Tulisan ini dihapus di tab lain.', true);
+          location.hash = cameFrom;   // route() melepas editor; tidak ada perubahan yang belum disimpan
+        }
+        else{ openEditor(stored); toast('Tulisan diperbarui dari tab lain.'); }
+      }else if(dirty && differs){
+        toast('Tulisan ini juga diubah atau dihapus di tab lain. Anda akan diminta memilih saat menyimpan.', true);
+      }else if(stored && !sameTitle(stored.title, loadedTitle) && sameTitle($('#docTitle').value, loadedTitle)){
+        $('#docTitle').value = loadedTitle = current.title = stored.title;
+      }
+    }else{
+      const v = lastView;
+      if(v === 'perpustakaan') renderLibrary();
+      if(v === 'beranda') renderRecent();
+      if(v === 'pengaturan') renderSettings();
+    }
+  }catch(err){}
+}
+addEventListener('storage', e => {
+  if(e.key !== KEY && e.key !== null) return;
+  syncFromStore();
+});
+
+applyTheme();
+route();
+</script>
+</body>
+</html>
